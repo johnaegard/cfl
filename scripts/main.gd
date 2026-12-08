@@ -140,12 +140,9 @@ func _choose_play(index: int) -> void:
 	state = State.PRESNAP
 	state_timer = 0.0
 	if human_on_offense():
-		msg_label.text = "%s\nSPACE / A (✕) to snap" % off_play["name"]
 		var hint := PackedVector2Array([rb.pos])
 		hint.append_array(PackedVector2Array(rb.path))
 		field.hint_path = hint
-	elif human_on_defense():
-		msg_label.text = "They're lining up..."
 	field.queue_redraw()
 
 
