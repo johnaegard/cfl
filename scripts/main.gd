@@ -140,7 +140,7 @@ func _choose_play(index: int) -> void:
 	state = State.PRESNAP
 	state_timer = 0.0
 	if human_on_offense():
-		msg_label.text = "%s\nSPACE to snap" % off_play["name"]
+		msg_label.text = "%s\nSPACE / A (✕) to snap" % off_play["name"]
 		var hint := PackedVector2Array([rb.pos])
 		hint.append_array(PackedVector2Array(rb.path))
 		field.hint_path = hint
@@ -508,6 +508,12 @@ func _setup_input() -> void:
 	_add_action("action", [KEY_SPACE], [], [JOY_BUTTON_A])
 	_add_action("sprint", [KEY_SHIFT], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [JOY_BUTTON_RIGHT_SHOULDER])
 	_add_action("switch", [KEY_Q, KEY_TAB], [], [JOY_BUTTON_X])
+	# Godot's default ui_accept has no gamepad button, so the play menu
+	# could be navigated with the D-pad but not confirmed.
+	var accept := InputEventJoypadButton.new()
+	accept.button_index = JOY_BUTTON_A
+	if not InputMap.action_has_event("ui_accept", accept):
+		InputMap.action_add_event("ui_accept", accept)
 
 
 func _add_action(action: String, keys: Array, axes: Array, buttons: Array) -> void:
