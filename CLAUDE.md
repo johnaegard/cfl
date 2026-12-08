@@ -36,7 +36,7 @@ To check gameplay changes, run autoplay and look at the average gain and who mak
 - Use `preload()` constants (`const Rules := preload(...)`) rather than `class_name`, so headless runs and `-s` scripts work without the editor's global class cache.
 - Node references are untyped (`var p = ...`). Don't use `:=` on values read from them, because the GDScript parser can't infer the type. Write an explicit type instead, e.g. `var x: float = carrier.pos.x`.
 - The input map (`move_*`, `action`, `sprint`, `switch`, `switch_next`, `switch_prev`) is registered in `main._setup_input()`, not in `project.godot`.
-- Whenever controls change, update the Controls table in `README.md` (and the in-game help bar in `main._build_ui()`) in the same commit.
+- Whenever controls change, update the Controls table in `README.md`, including both its Xbox and PlayStation columns (and the in-game help bar in `main._build_ui()`) in the same commit.
 - Commit the `.uid` files Godot generates next to scripts. `.godot/` is ignored.
 - Implement Canadian rules, not American: 12 players a side, 3 downs, a 110×65 field, goal posts on the goal line, hash marks 24 yards in from each sideline, and the single (rouge) point. Where a rule is simplified for now (for example, possession after a TD or safety starts at the receiving team's own 35 in place of a kickoff), mark it with a comment.
 
