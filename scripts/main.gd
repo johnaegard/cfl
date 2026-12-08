@@ -108,7 +108,7 @@ func human_on_defense() -> bool:
 func _enter_select() -> void:
 	state = State.SELECT
 	state_timer = 0.0
-	carrier = null
+	_set_carrier(null)
 	msg_label.text = ""
 	off_play = Playbook.OFFENSE_PLAYS[0]
 	def_play = Playbook.DEFENSE_PLAYS[0]
@@ -199,7 +199,7 @@ func _path_to_world(pts: Array) -> Array:
 func _snap() -> void:
 	state = State.LIVE
 	play_time = 0.0
-	carrier = qb
+	_set_carrier(qb)
 	msg_label.text = ""
 	field.hint_path = PackedVector2Array()
 	field.queue_redraw()
@@ -245,7 +245,7 @@ func _update_live(delta: float) -> void:
 	_separate()
 	if not handed_off and play_time > 0.1 and qb.pos.distance_to(rb.pos) < HANDOFF_RANGE:
 		handed_off = true
-		carrier = rb
+		_set_carrier(rb)
 	if _check_ball_position():
 		return
 	_check_tackles()
@@ -383,10 +383,19 @@ func _separate() -> void:
 				b.pos += push
 
 
+func _set_carrier(p) -> void:
+	if carrier != null:
+		carrier.set_has_ball(false)
+	carrier = p
+	if carrier != null:
+		carrier.set_has_ball(true)
+
+
 func _update_ball_and_camera() -> void:
 	var bp: Vector2
 	if carrier != null and (state == State.LIVE or state == State.DEAD):
 		bp = carrier.pos + Vector2(rules.dir() * 0.35, 0.25)
+		carrier.queue_redraw()  # keep the halo pulsing while he stands still
 	else:
 		bp = Vector2(rules.los, rules.ball_y)
 	ball.position = bp * YD

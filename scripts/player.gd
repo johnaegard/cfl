@@ -26,6 +26,7 @@ var pos := Vector2.ZERO
 var vel := Vector2.ZERO
 var speed := 6.0
 var human := false
+var has_ball := false
 var path: Array = []
 var react_delay := 0.0
 
@@ -50,6 +51,7 @@ func setup(p_role: String, p_number: int, p_pos: Vector2) -> void:
 	vel = Vector2.ZERO
 	speed = ROLE_SPEED.get(role, 6.0)
 	human = false
+	set_has_ball(false)
 	path = []
 	react_delay = 0.0
 	engaged = null
@@ -344,8 +346,21 @@ func _defense_ai(game, delta: float) -> void:
 
 # --- Drawing ---------------------------------------------------------------
 
+func set_has_ball(value: bool) -> void:
+	has_ball = value
+	z_index = 5 if value else 0  # draw the carrier above the pile
+	queue_redraw()
+
+
 func _draw() -> void:
 	var r := RADIUS * YD
+	var pulse := 0.5 + 0.5 * sin(Time.get_ticks_msec() * 0.008)
+	if has_ball:
+		# White halo under the carrier, pulsing so it reads in a crowd.
+		# (White, not yellow: yellow is the ring for the human-controlled player.)
+		var hr := r + 10.0 + 3.0 * pulse
+		draw_circle(Vector2.ZERO, hr, Color(1, 1, 1, 0.25 + 0.15 * pulse))
+		draw_arc(Vector2.ZERO, hr, 0.0, TAU, 40, Color.WHITE, 2.5)
 	draw_circle(Vector2(2, 3), r, Color(0, 0, 0, 0.25))
 	if human:
 		draw_arc(Vector2.ZERO, r + 5.0, 0.0, TAU, 32, Color(1, 0.92, 0.2), 3.0)
@@ -356,6 +371,12 @@ func _draw() -> void:
 	if vel.length_squared() > 0.1:
 		draw_circle(vel.normalized() * r * 0.75, 2.5, Color.WHITE)
 	draw_string(ThemeDB.fallback_font, Vector2(-r, 4), str(number), HORIZONTAL_ALIGNMENT_CENTER, r * 2.0, 10, Color.WHITE)
+	if has_ball:
+		# Bouncing arrow overhead.
+		var tip := Vector2(0, -r - 16.0 - 6.0 * pulse)
+		var arrow := PackedVector2Array([tip, tip + Vector2(-10, -14), tip + Vector2(10, -14)])
+		draw_colored_polygon(arrow, Color.WHITE)
+		draw_polyline(PackedVector2Array([arrow[0], arrow[1], arrow[2], arrow[0]]), Color(0, 0, 0, 0.9), 2.0)
 	if human and stamina < 0.99:
 		draw_rect(Rect2(-r, r + 8.0, 2.0 * r, 3.0), Color(0, 0, 0, 0.6))
 		draw_rect(Rect2(-r, r + 8.0, 2.0 * r * stamina, 3.0), Color(0.3, 1.0, 0.4))
