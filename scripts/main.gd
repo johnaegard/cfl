@@ -223,8 +223,13 @@ func _process(delta: float) -> void:
 			if state_timer <= 0.0:
 				_enter_select()
 
-	if Input.is_action_just_pressed("switch") and human_on_defense() and (state == State.PRESNAP or state == State.LIVE):
-		_switch_defender()
+	if human_on_defense() and (state == State.PRESNAP or state == State.LIVE):
+		if Input.is_action_just_pressed("switch"):
+			_switch_defender()
+		elif Input.is_action_just_pressed("switch_next"):
+			_cycle_defender(1)
+		elif Input.is_action_just_pressed("switch_prev"):
+			_cycle_defender(-1)
 
 	if flash_timer > 0.0:
 		flash_timer -= delta
@@ -355,10 +360,22 @@ func _switch_defender() -> void:
 			best = dfn
 	if best == null:
 		return
+	_control_defender(best)
+
+
+## Steps through the defenders in formation order (RB forward, LB back), wrapping.
+func _cycle_defender(step: int) -> void:
+	var n := defense_players.size()
+	var i: int = defense_players.find(human_player)
+	_control_defender(defense_players[posmod(i + step, n)])
+
+
+func _control_defender(p) -> void:
 	human_player.human = false
 	human_player.queue_redraw()
-	human_player = best
+	human_player = p
 	human_player.human = true
+	human_player.queue_redraw()
 
 
 func _separate() -> void:
@@ -452,7 +469,7 @@ func _build_ui() -> void:
 	help.add_theme_font_size_override("font_size", 14)
 	help.add_theme_constant_override("outline_size", 4)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)
-	help.text = "Move: WASD/arrows   Sprint: Shift   Action: Space (snap / juke / dive tackle / mash to shed)   Switch defender: Q"
+	help.text = "Move: WASD/arrows   Sprint: Shift / RT   Action: Space / A (snap / juke / dive tackle / mash to shed)   Switch defender: Q / X (nearest), LB / RB (cycle)"
 	if not OS.has_feature("web"):
 		help.text += "   Quit: Esc"
 	ui.add_child(help)
@@ -512,8 +529,10 @@ func _setup_input() -> void:
 	_add_action("move_up", [KEY_W, KEY_UP], [[JOY_AXIS_LEFT_Y, -1.0]], [JOY_BUTTON_DPAD_UP])
 	_add_action("move_down", [KEY_S, KEY_DOWN], [[JOY_AXIS_LEFT_Y, 1.0]], [JOY_BUTTON_DPAD_DOWN])
 	_add_action("action", [KEY_SPACE], [], [JOY_BUTTON_A])
-	_add_action("sprint", [KEY_SHIFT], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [JOY_BUTTON_RIGHT_SHOULDER])
+	_add_action("sprint", [KEY_SHIFT], [[JOY_AXIS_TRIGGER_RIGHT, 1.0]], [])
 	_add_action("switch", [KEY_Q, KEY_TAB], [], [JOY_BUTTON_X])
+	_add_action("switch_next", [], [], [JOY_BUTTON_RIGHT_SHOULDER])
+	_add_action("switch_prev", [], [], [JOY_BUTTON_LEFT_SHOULDER])
 	# Godot's default ui_accept has no gamepad button, so the play menu
 	# could be navigated with the D-pad but not confirmed.
 	var accept := InputEventJoypadButton.new()
