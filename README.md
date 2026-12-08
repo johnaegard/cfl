@@ -19,11 +19,15 @@ and open `project.godot`.
 | Action | Keyboard | Gamepad |
 |---|---|---|
 | Move | WASD / arrows | Left stick / D-pad |
-| Sprint (uses stamina) | Shift | RB / RT |
+| Sprint (uses stamina) | Shift | RT |
 | Snap / juke (offense) | Space | A |
 | Dive tackle / shed a block (defense, mash) | Space | A |
-| Switch defender | Q / Tab | X |
-| Pick play | 1-4 or click | D-pad + A |
+| Switch to the defender nearest the ball | Q / Tab | X |
+| Next / previous defender (formation order, wraps) | | RB / LB |
+| Pick play | 1-4, or arrows + Enter/Space, or click | D-pad + A |
+
+Gamepad buttons use Xbox names. On a PlayStation pad, A is Cross, X is Square,
+RB/LB are R1/L1, and RT is R2.
 
 ## Rules implemented
 
