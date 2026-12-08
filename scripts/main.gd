@@ -446,7 +446,9 @@ func _build_ui() -> void:
 	help.add_theme_font_size_override("font_size", 14)
 	help.add_theme_constant_override("outline_size", 4)
 	help.add_theme_color_override("font_outline_color", Color.BLACK)
-	help.text = "Move: WASD/arrows   Sprint: Shift   Action: Space (snap / juke / dive tackle / mash to shed)   Switch defender: Q   Quit: Esc"
+	help.text = "Move: WASD/arrows   Sprint: Shift   Action: Space (snap / juke / dive tackle / mash to shed)   Switch defender: Q"
+	if not OS.has_feature("web"):
+		help.text += "   Quit: Esc"
 	ui.add_child(help)
 
 	select_center = CenterContainer.new()
@@ -488,7 +490,7 @@ func _show_play_menu(title: String, plays: Array) -> void:
 func _unhandled_input(event: InputEvent) -> void:
 	if not (event is InputEventKey and event.pressed and not event.echo):
 		return
-	if event.keycode == KEY_ESCAPE:
+	if event.keycode == KEY_ESCAPE and not OS.has_feature("web"):
 		get_tree().quit()
 		return
 	if state == State.SELECT:

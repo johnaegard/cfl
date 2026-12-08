@@ -13,6 +13,8 @@ godot --headless --path . --import                       # re-import after addin
 godot --headless --path . -s tests/test_rules.gd         # rules unit tests (exit code 1 on failure)
 godot --headless --path . --fixed-fps 60 --quit-after 12000 -- --autoplay   # CPU vs CPU, prints one line per play
 godot --path . -s tools/screenshot.gd -- --frames=90 --autoplay --out=<png> # opens a window briefly, saves a frame
+bin/install-godot.sh --web-templates                     # adds web export templates (downloads 1.2 GB, keeps ~20 MB)
+godot --headless --path . --export-release "Web" build/web/index.html  # web build (output is gitignored)
 ```
 
 To check gameplay changes, run autoplay and look at the average gain and who makes the tackles in the log (`(role@time)`). Before the current tuning, CPU vs CPU averaged about 1 yard a carry; it now averages about 2.5–3 yards with an occasional touchdown.
@@ -36,6 +38,14 @@ To check gameplay changes, run autoplay and look at the average gain and who mak
 - The input map (`move_*`, `action`, `sprint`, `switch`) is registered in `main._setup_input()`, not in `project.godot`.
 - Commit the `.uid` files Godot generates next to scripts. `.godot/` is ignored.
 - Implement Canadian rules, not American: 12 players a side, 3 downs, a 110×65 field, goal posts on the goal line, hash marks 24 yards in from each sideline, and the single (rouge) point. Where a rule is simplified for now (for example, possession after a TD or safety starts at the receiving team's own 35 in place of a kickoff), mark it with a comment.
+
+## Web
+
+The game ships to GitHub Pages (https://johnaegard.github.io/cfl/) through `.github/workflows/deploy-web.yml` on every push to `main`. The workflow runs the rules tests first, so a failing test blocks the deploy.
+- The export preset is single-threaded (`variant/thread_support=false`), so it needs no COOP/COEP headers and runs on any static host. Keep it that way unless the host can send those headers.
+- Keep the Compatibility renderer; it's the only one the web export supports.
+- Check `OS.has_feature("web")` for behaviour that differs in a browser (for example, Esc-to-quit is disabled there).
+- If you bump `GODOT_VERSION` in `bin/install-godot.sh`, CI's cache key changes automatically, because the key hashes that file.
 
 ## Git
 

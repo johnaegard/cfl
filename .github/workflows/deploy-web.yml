@@ -1,0 +1,60 @@
+name: Deploy web build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Cache Godot and web export templates
+        uses: actions/cache@v6
+        with:
+          path: |
+            ~/.local/opt/godot
+            ~/.local/share/godot/export_templates
+          key: godot-${{ hashFiles('bin/install-godot.sh') }}
+
+      - name: Install Godot
+        run: |
+          bin/install-godot.sh --web-templates
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: Import project
+        run: godot --headless --path . --import
+
+      - name: Rules tests
+        run: godot --headless --path . -s tests/test_rules.gd
+
+      - name: Export web build
+        run: |
+          mkdir -p build/web
+          godot --headless --path . --export-release "Web" build/web/index.html
+          test -f build/web/index.wasm && test -f build/web/index.pck
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

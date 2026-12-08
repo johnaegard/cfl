@@ -9,6 +9,8 @@ then control one player: the ball carrier on offense or a defender on defense.
     godot --path . --editor     # open the editor
     godot --path .              # play
 
+Play in a browser: https://johnaegard.github.io/cfl/ (rebuilt on every push to `main`).
+
 On Windows, download Godot 4.7.2 from https://godotengine.org/download/archive/
 and open `project.godot`.
 
@@ -30,6 +32,14 @@ and open `project.godot`.
 (24 yards in), touchdowns (6), safeties (2), turnover on downs.
 Not yet: passing, kicking (punts, field goals, the single/rouge, kickoffs),
 converts, game clock, penalties, unlimited backfield motion.
+
+## Web build
+
+    bin/install-godot.sh --web-templates                    # one-time: web export templates
+    godot --headless --path . --export-release "Web" build/web/index.html
+    python3 -m http.server -d build/web 8000                # then open http://localhost:8000
+
+`.github/workflows/deploy-web.yml` runs the tests, exports, and deploys to GitHub Pages.
 
 ## Development
 
